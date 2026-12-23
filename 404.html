@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Not found – Avizars Games</title>
+  <script>
+    // Addresses are case-sensitive: /virtual-paddleball → /virtual-Paddleball (keeps the rest of the link)
+    (function () {
+      var p = location.pathname, m = p.match(/^\/virtual-paddleball(\/.*)?$/i);
+      if (m && p.indexOf('/virtual-Paddleball') !== 0) {
+        location.replace('/virtual-Paddleball' + (m[1] || '/') + location.search + location.hash);
+      }
+    })();
+  </script>
+  <style>body { font: 16px/1.5 system-ui, sans-serif; background: #0b3d5c; color: #f2f6f9; text-align: center; padding: 60px 20px; } a { color: #ffd23f; }</style>
+</head>
+<body>
+  <h1>Page not found</h1>
+  <p><a href="/">Avizars Games</a></p>
+</body>
+</html>
