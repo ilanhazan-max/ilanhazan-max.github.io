@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3d5c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Virtual Paddleball</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="css/style.css?v=2b856654" />
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/jsQR.js"></script>
+</head>
+<body>
+  <!-- כל הטקסטים מתורגמים לפי data-i18n (ראו js/strings.js). הטקסט כאן הוא האנגלי, כברירת מחדל.
+       ?v=2b856654 בכתובות הקבצים מוחלף בפרסום במזהה הגרסה, כדי שהדפדפן לא ישתמש בעותק ישן מהמטמון. -->
+  <video id="cam" playsinline muted autoplay></video>
+  <!-- שכבת הממשק: מסובבת בחזרה אם המסך הסתובב, כדי שתישאר לאורך (js/view.js) -->
+  <div id="ui">
+  <canvas id="overlay"></canvas>
+
+  <!-- מסך פתיחה -->
+  <section id="scr-home" class="screen solid active">
+    <div class="logo">🏓</div>
+    <h1 data-i18n="app.title">Virtual Paddleball</h1>
+    <p class="lead" data-i18n="home.howMany">How many players?</p>
+    <div class="col">
+      <button id="btn-solo" class="big" data-i18n="home.solo">👤 Single player – vs. wall</button>
+      <button id="btn-duo" class="big" data-i18n="home.duo">👥 Two players</button>
+    </div>
+    <div id="duo-opts" class="col" hidden>
+      <button id="btn-host" class="primary" data-i18n="home.host">Create game (main player) – show QR code</button>
+      <button id="btn-join" class="primary" data-i18n="home.join">Join game – scan QR code</button>
+    </div>
+
+    <details class="settings">
+      <summary data-i18n="set.title">⚙️ Settings</summary>
+      <label><span data-i18n="set.lang">Language</span> 🌐
+        <select id="set-lang">
+          <option value="en">English</option>
+          <option value="he">עברית</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="zh">中文</option>
+          <option value="ja">日本語</option>
+        </select>
+      </label>
+      <label><span data-i18n="set.balls">Balls per player</span>
+        <input id="set-balls" type="number" min="1" max="30" value="5" />
+      </label>
+      <label><span data-i18n="set.level">Difficulty</span>
+        <select id="set-level">
+          <option value="easy" data-i18n="lvl.easy">Easy</option>
+          <option value="normal" selected data-i18n="lvl.normal">Normal</option>
+          <option value="hard" data-i18n="lvl.hard">Hard</option>
+        </select>
+      </label>
+      <label><span data-i18n="set.bounds">Court width:</span> <b id="set-bounds-val">25</b>°
+        <input id="set-bounds" type="range" min="10" max="45" value="25" />
+      </label>
+      <label><span data-i18n="set.sens">Swing sensitivity:</span> <b id="set-sens-val">11</b>
+        <input id="set-sens" type="range" min="6" max="30" value="11" />
+        <small data-i18n="set.sensHint">Lower value = a lighter swing is enough</small>
+      </label>
+    </details>
+    <button id="btn-howto" class="link" data-i18n="howto.btn">📱 How to hold the phone</button>
+    <button id="btn-install" class="primary" hidden data-i18n="install.btn">📲 Install as an app (always portrait)</button>
+    <p class="hint" data-i18n="home.hint">Camera and motion sensor access is required.</p>
+    <p class="version" id="app-version"></p>
+    <p class="version"><a href="privacy.html" data-i18n="privacy.link">Privacy</a></p>
+  </section>
+
+  <!-- הוזמנת דרך קישור -->
+  <section id="scr-invite" class="screen solid">
+    <div class="logo">📨</div>
+    <h2 data-i18n="inv.title">You're invited to a paddleball game!</h2>
+    <p><span data-i18n="inv.code">Game code:</span> <b id="invite-code" class="code"></b></p>
+    <button id="btn-invite-join" class="big primary" data-i18n="inv.join">Join now</button>
+    <button class="link back" data-i18n="back">Back</button>
+  </section>
+
+  <!-- מארח: קוד QR -->
+  <section id="scr-host" class="screen solid">
+    <h2 data-i18n="host.title">Main player</h2>
+    <p data-i18n="host.scan">The second player scans this code to join:</p>
+    <div id="qr" class="qr"></div>
+    <p><span data-i18n="host.manual">Manual code:</span> <b id="host-code" class="code"></b></p>
+    <p class="version" id="host-version"></p>
+    <p id="host-status" class="status" data-i18n="host.connecting">Connecting to server…</p>
+    <p id="host-details" class="details" hidden></p>
+    <button class="link back" data-i18n="cancel">Cancel</button>
+  </section>
+
+  <!-- מצטרף: סריקה -->
+  <section id="scr-join" class="screen cam">
+    <div class="scan-frame"></div>
+    <div class="panel bottom">
+      <p data-i18n="join.aim">Point the camera at the QR code on the main player's phone</p>
+      <div class="row">
+        <input id="join-code" maxlength="6" placeholder="or type code" autocomplete="off" data-i18n-placeholder="join.placeholder" />
+        <button id="btn-join-manual" data-i18n="join.btn">Join</button>
+      </div>
+      <p id="join-status" class="status"></p>
+      <button class="link back" data-i18n="cancel">Cancel</button>
+    </div>
+  </section>
+
+  <!-- מתחבר למשחק -->
+  <section id="scr-connect" class="screen solid">
+    <div class="logo" id="connect-icon">🔗</div>
+    <h2><span id="connect-title" data-i18n="conn.title">Connecting to game</span> <span id="connect-code" class="code"></span></h2>
+    <div id="connect-spinner" class="spinner"></div>
+    <p id="connect-status" class="status"></p>
+    <p id="connect-error" class="error" hidden></p>
+    <p id="connect-details" class="details" hidden></p>
+    <div id="connect-actions" class="col" hidden>
+      <button id="btn-connect-retry" class="big primary" data-i18n="conn.retry">Try again</button>
+      <button id="btn-connect-scan" data-i18n="conn.scanOther">Scan another code</button>
+    </div>
+    <button class="link back" data-i18n="conn.home">Back to home screen</button>
+  </section>
+
+  <!-- כיול -->
+  <section id="scr-calib" class="screen cam">
+    <div class="crosshair"></div>
+    <div class="panel top">
+      <p><b id="calib-title" data-i18n="calib.titleDuo">Stand 2–3 meters apart and point your cameras at each other</b></p>
+      <p id="calib-hint" class="status"></p>
+    </div>
+    <div class="panel bottom">
+      <p><span data-i18n="calib.dist">Estimated distance:</span> <b id="calib-dist">—</b></p>
+      <label class="slider"><span data-i18n="calib.manual">Manual adjust:</span>
+        <input id="calib-slider" type="range" min="1" max="5" step="0.1" value="2.5" />
+        <span id="calib-slider-val">2.5 m</span>
+      </label>
+      <p id="calib-partner" class="status"></p>
+      <p id="calib-conn" class="conn-line" hidden></p>
+      <p id="calib-dir" class="conn-line" hidden></p>
+      <p id="calib-sensor" class="sensor-line"></p>
+      <button id="btn-ready" class="big primary" data-i18n="calib.readyDuo">I'm ready – calibrated</button>
+      <div class="row">
+        <button id="btn-howto-calib" class="link" data-i18n="howto.btn">📱 How to hold the phone</button>
+        <button class="link back" data-i18n="calib.exit">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- משחק -->
+  <section id="scr-game" class="screen cam game">
+    <div class="hud">
+      <div class="hud-box me"><span id="hud-me-name" data-i18n="hud.you">You</span><b id="hud-me">5</b><small data-i18n="hud.balls">balls</small></div>
+      <div class="hud-box mid"><small data-i18n="hud.rally">Rally</small><b id="hud-rally">0</b><small id="hud-best">Best 0</small></div>
+      <div class="hud-box opp"><span id="hud-opp-name" data-i18n="hud.partner">Partner</span><b id="hud-opp">5</b><small id="hud-opp-sub" data-i18n="hud.balls">balls</small></div>
+    </div>
+    <div id="msg" class="msg"></div>
+    <div id="msg-sub" class="msg-sub"></div>
+    <button id="btn-quit" class="link quit">✕</button>
+    <button id="btn-recenter" class="link recenter" title="Point at your partner and tap to reset direction" data-i18n-title="recenter.title" aria-label="Recenter">
+      <!-- צלב כוונת: כיוון מחדש אל השותף (או אל הקיר) -->
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <circle cx="16" cy="16" r="2" fill="currentColor"/>
+        <path d="M16 2v8M16 22v8M2 16h8M22 16h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </section>
+
+  <!-- סיום -->
+  <section id="scr-over" class="screen solid">
+    <div class="logo" id="over-icon">🏆</div>
+    <h2 id="over-title"></h2>
+    <p id="over-stats"></p>
+    <button id="btn-rematch" class="big primary" data-i18n="over.rematch">Rematch</button>
+    <p id="over-wait" class="status" hidden data-i18n="over.wait">Waiting for the main player…</p>
+    <button id="btn-home" class="link" data-i18n="over.home">Home screen</button>
+  </section>
+
+  <!-- חלון הסכמה לעוגיות סטטיסטיקה (מוצג רק כשהמדידה פעילה ועוד לא נבחר) -->
+  <div id="consent" class="consent" hidden>
+    <p><span data-i18n="consent.text">We use Google Analytics to count players and improve the game. Allow statistics cookies?</span>
+      <a href="privacy.html" data-i18n="privacy.link">Privacy</a></p>
+    <div class="row"><button id="consent-yes" class="primary" data-i18n="consent.yes">Allow</button>
+      <button id="consent-no" data-i18n="consent.no">No thanks</button></div>
+  </div>
+
+  <!-- הדגמה: איך להחזיק את הטלפון -->
+  <div id="howto" class="howto" hidden>
+    <h2 data-i18n="howto.title">How to hold the phone</h2>
+    <div class="howto-cards">
+      <figure class="hcard">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <rect x="38" y="6" width="44" height="84" rx="8" fill="#1b1b1f" stroke="#e8e8e8" stroke-width="2"/>
+          <rect x="42" y="13" width="36" height="70" rx="3" fill="#1e7fb0"/>
+          <circle cx="60" cy="46" r="8" fill="none" stroke="#ffd23f" stroke-width="2"/>
+          <path d="M60 34v24M48 46h24" stroke="#ffd23f" stroke-width="1.5"/>
+          <path d="M34 80q-5 3-5 12v8q0 16 31 16t31-16v-8q0-9-5-12z" fill="#f1c27d" stroke="#c98f4a" stroke-width="1.5"/>
+          <ellipse cx="33" cy="72" rx="6" ry="12" transform="rotate(-12 33 72)" fill="#f1c27d" stroke="#c98f4a" stroke-width="1.5"/>
+          <path d="M45 88q15 4 30 0M44 96q16 4 32 0M45 104q15 4 30 0" fill="none" stroke="#c98f4a" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <figcaption data-i18n="howto.grip">Hold it upright like a paddle: screen toward you, back camera toward your partner</figcaption>
+      </figure>
+      <figure class="hcard">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M22 44A62 62 0 0 1 84 50" fill="none" stroke="#ffffff66" stroke-width="2" stroke-dasharray="3 5"/>
+          <g class="anim-swing">
+            <rect x="36" y="20" width="9" height="80" rx="3" fill="#1b1b1f" stroke="#e8e8e8" stroke-width="2"/>
+            <circle cx="47.5" cy="28" r="2.6" fill="#5ad1ff"/>
+            <circle class="anim-fly" cx="58" cy="26" r="6" fill="#ffd23f"/>
+          </g>
+          <circle cx="40" cy="100" r="12" fill="#f1c27d" stroke="#c98f4a" stroke-width="1.5"/>
+          <path d="M84 84h26m-7-6 7 6-7 6" fill="none" stroke="#5ad1ff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <figcaption data-i18n="howto.swing">To hit: a short, sharp flick forward</figcaption>
+      </figure>
+      <figure class="hcard">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="anim-side-l" cx="9" cy="22" r="7" fill="#ffd23f"/>
+          <circle class="anim-side-r" cx="111" cy="22" r="7" fill="#ffd23f"/>
+          <g class="anim-tilt">
+            <rect x="42" y="8" width="36" height="74" rx="7" fill="#1b1b1f" stroke="#e8e8e8" stroke-width="2"/>
+            <rect x="45.5" y="14" width="29" height="62" rx="3" fill="#1e7fb0"/>
+            <path d="M38 76q-4 3-4 10v6q0 14 26 14t26-14v-6q0-7-4-10z" fill="#f1c27d" stroke="#c98f4a" stroke-width="1.5"/>
+            <path d="M46 86q14 4 28 0M46 93q14 4 28 0" fill="none" stroke="#c98f4a" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <figcaption data-i18n="howto.tilt">Ball to the side? Tilt the phone like a steering wheel to reach it; turn its back to aim</figcaption>
+      </figure>
+      <figure class="hcard">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <line x1="6" y1="112" x2="114" y2="112" stroke="#ffffff99" stroke-width="2"/>
+          <ellipse class="anim-shadow" cx="62" cy="112" rx="10" ry="2.5" fill="#00000066"/>
+          <g class="anim-press">
+            <rect x="34" y="16" width="62" height="9" rx="3" fill="#1b1b1f" stroke="#e8e8e8" stroke-width="2"/>
+            <circle cx="62" cy="27.5" r="2.4" fill="#5ad1ff"/>
+          </g>
+          <circle cx="28" cy="21" r="11" fill="#f1c27d" stroke="#c98f4a" stroke-width="1.5"/>
+          <circle class="anim-bounce" cx="62" cy="38" r="7" fill="#ffd23f"/>
+        </svg>
+        <figcaption data-i18n="howto.floor">Solo: point the camera at the floor to dribble</figcaption>
+      </figure>
+    </div>
+    <button id="btn-howto-ok" class="big primary" data-i18n="howto.ok">Got it</button>
+  </div>
+
+  <!-- הקשר עם השותף נותק באמצע משחק – מתחברים מחדש בלי לאבד את המשחק -->
+  <div id="reconn" class="perm" hidden>
+    <div class="spinner"></div>
+    <p id="reconn-text"></p>
+    <button id="btn-reconn-exit" class="link" data-i18n="reconn.exit">Exit game</button>
+  </div>
+
+  <!-- מוצג בזמן שהדפדפן מחכה לאישור ההרשאות -->
+  <div id="perm" class="perm" hidden>
+    <div class="spinner"></div>
+    <p data-i18n="perm.waiting">Allow access to the camera and motion sensors in the popup to continue</p>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  </div>
+
+  <script type="module" src="js/main.js?v=2b856654"></script>
+</body>
+</html>

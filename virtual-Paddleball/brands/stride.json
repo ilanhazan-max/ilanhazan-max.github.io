@@ -1,0 +1,7 @@
+{
+  "name": "STRIDE",
+  "logo": "stride-logo.svg",
+  "net": { "bg": "#0b0b0b", "fg": "#ffffff", "text": "STRIDE" },
+  "racket": { "fg": "#ffffff", "text": "STRIDE" },
+  "until": "2027-12-31"
+}

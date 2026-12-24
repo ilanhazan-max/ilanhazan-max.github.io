@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Virtual Paddleball – Privacy</title>
+  <style>
+    body { font: 16px/1.55 system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 20px; background: #0b3d5c; color: #f2f6f9; }
+    h1 { font-size: 1.5rem; } h2 { font-size: 1.1rem; margin-top: 1.6em; }
+    a { color: #ffd23f; } section { margin-bottom: 2.5em; }
+    [dir=rtl] { text-align: right; }
+    button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 0; background: #ffd23f; color: #222; cursor: pointer; }
+    #choice { opacity: .85; }
+  </style>
+</head>
+<body>
+  <p><a href="./">← Back to the game / חזרה למשחק</a></p>
+
+  <section lang="en" dir="ltr">
+    <h1>Privacy</h1>
+    <p>Last updated: December 2026</p>
+    <h2>Camera and motion sensors</h2>
+    <p>The game uses the back camera to show the court and to find your partner, and the motion sensors to detect swings. The camera image is processed only on your phone. It is not recorded, saved or sent anywhere.</p>
+    <h2>Two-player games</h2>
+    <p>Two phones connect directly to each other (WebRTC). A public connection server (PeerJS) is used only to introduce the two phones, and passes game messages when a direct connection is not possible. Only game data is exchanged, such as ball positions and scores – never camera images.</p>
+    <h2>Usage statistics (Google Analytics)</h2>
+    <p>We use Google Analytics to understand how the game is used: how many people play, which modes, how long games last, whether two-player connections succeed, the device type and the approximate country. We do not collect your name, email or precise location, and game invite codes are not sent.</p>
+    <p>Cookies are stored only if you agree. Without your consent Google receives only anonymous signals without an identifier. You can change your choice at any time below. Google's privacy policy: <a href="https://policies.google.com/privacy">policies.google.com/privacy</a>.</p>
+    <h2>Sponsors</h2>
+    <p>A sponsor's logo may appear on the net and the racket. Sponsors receive no information about you, only total game counts.</p>
+    <h2>Data on your phone</h2>
+    <p>Your settings (language, number of balls, difficulty, your consent choice and the last sponsor link) are stored only in your browser.</p>
+    <h2>Contact</h2>
+    <p>Email: <a href="mailto:studioilan8@gmail.com">studioilan8@gmail.com</a>. You can also write through the <a href="https://github.com/ilanhazan-max/virtual-Paddleball/issues">project's GitHub page</a>.</p>
+  </section>
+
+  <section lang="he" dir="rtl">
+    <h1>פרטיות</h1>
+    <p>עודכן לאחרונה: דצמבר 2026</p>
+    <h2>מצלמה וחיישני תנועה</h2>
+    <p>המשחק משתמש במצלמה האחורית כדי להציג את המגרש ולמצוא את השותף, ובחיישני התנועה כדי לזהות חבטות. התמונה מעובדת רק בטלפון שלך. היא לא מוקלטת, לא נשמרת ולא נשלחת לשום מקום.</p>
+    <h2>משחק בשניים</h2>
+    <p>שני הטלפונים מתחברים ישירות זה לזה (WebRTC). שרת חיבור ציבורי (PeerJS) משמש רק כדי להכיר בין שני הטלפונים, ומעביר הודעות משחק כשאין אפשרות לחיבור ישיר. עוברים רק נתוני משחק, כמו מיקום הכדור והניקוד – לעולם לא תמונות מהמצלמה.</p>
+    <h2>נתוני שימוש (Google Analytics)</h2>
+    <p>אנחנו משתמשים ב-Google Analytics כדי להבין איך משחקים במשחק: כמה אנשים משחקים, באילו מצבים, כמה זמן נמשך משחק, אם החיבור בשניים מצליח, סוג המכשיר והמדינה המשוערת. איננו אוספים שם, מייל או מיקום מדויק, וקודי ההזמנה למשחק לא נשלחים.</p>
+    <p>עוגיות נשמרות רק אם הסכמת. בלי הסכמה Google מקבלת רק אותות אנונימיים בלי מזהה. אפשר לשנות את הבחירה בכל זמן למטה. מדיניות הפרטיות של Google: <a href="https://policies.google.com/privacy">policies.google.com/privacy</a>.</p>
+    <h2>ספונסרים</h2>
+    <p>הלוגו של ספונסר יכול להופיע על הרשת ועל המטקה. הספונסרים לא מקבלים מידע עליך, רק מספרים כוללים של משחקים.</p>
+    <h2>מידע בטלפון שלך</h2>
+    <p>ההגדרות שלך (שפה, מספר כדורים, רמת קושי, בחירת ההסכמה והספונסר האחרון) נשמרות רק בדפדפן שלך.</p>
+    <h2>יצירת קשר</h2>
+    <p>מייל: <a href="mailto:studioilan8@gmail.com">studioilan8@gmail.com</a>. אפשר לכתוב גם דרך <a href="https://github.com/ilanhazan-max/virtual-Paddleball/issues">דף הפרויקט ב-GitHub</a>.</p>
+  </section>
+
+  <p id="choice"></p>
+  <p><button id="yes">Allow statistics cookies / אשר עוגיות</button> <button id="no">Decline / סרב</button></p>
+  <script>
+    const show = () => {
+      const c = localStorage.getItem('vm-consent');
+      document.getElementById('choice').textContent = c === 'yes' ? 'Current choice: allowed / הבחירה כעת: מאושר'
+        : c === 'no' ? 'Current choice: declined / הבחירה כעת: סירוב' : 'No choice yet / עוד לא נבחר';
+    };
+    document.getElementById('yes').onclick = () => { localStorage.setItem('vm-consent', 'yes'); show(); };
+    document.getElementById('no').onclick = () => { localStorage.setItem('vm-consent', 'no'); show(); };
+    show();
+  </script>
+</body>
+</html>
