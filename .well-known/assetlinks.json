@@ -5,7 +5,7 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.avizars.games.twa",
+      "package_name": "com.avizars.paddleball",
       "sha256_cert_fingerprints": [
         "D0:6E:52:BB:3A:E9:05:FC:AF:25:E4:B1:52:0F:72:2A:1B:0F:28:08:5B:F6:C8:8D:D4:95:83:1C:B9:CA:3A:BF"
       ]
