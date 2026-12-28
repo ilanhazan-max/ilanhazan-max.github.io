@@ -124,13 +124,6 @@ input[type=range] { width: 100%; padding: 0; }
 .anim-side-r { animation: hw-side-r 3.2s ease-in-out infinite; }
 @keyframes hw-side-l { 0%, 12%, 40%, 100% { opacity: .25; } 22%, 34% { opacity: 1; } }
 @keyframes hw-side-r { 0%, 60%, 90%, 100% { opacity: .25; } 72%, 84% { opacity: 1; } }
-/* כדרור: הכדור קופץ, והטלפון "דוחף" אותו למטה כשהוא עולה */
-.anim-bounce { animation: hw-bounce 1.3s ease-in-out infinite; }
-@keyframes hw-bounce { 0% { transform: translateY(0); } 50% { transform: translateY(66px) scale(1.1, .9); } 100% { transform: translateY(0); } }
-.anim-shadow { transform-origin: 62px 112px; animation: hw-shadow 1.3s ease-in-out infinite; }
-@keyframes hw-shadow { 0%, 100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1.2); opacity: 1; } }
-.anim-press { animation: hw-press 1.3s ease-in-out infinite; }
-@keyframes hw-press { 0%, 100% { transform: translateY(3px); } 15%, 85% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .howto * { animation: none !important; } }
 .perm {
   position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center;

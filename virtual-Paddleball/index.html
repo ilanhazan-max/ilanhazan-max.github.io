@@ -9,14 +9,14 @@
   <title>Virtual Paddleball</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="stylesheet" href="css/style.css?v=2b856654" />
+  <link rel="stylesheet" href="css/style.css?v=bc9921d8" />
   <script src="vendor/peerjs.min.js"></script>
   <script src="vendor/qrcode.js"></script>
   <script src="vendor/jsQR.js"></script>
 </head>
 <body>
   <!-- כל הטקסטים מתורגמים לפי data-i18n (ראו js/strings.js). הטקסט כאן הוא האנגלי, כברירת מחדל.
-       ?v=2b856654 בכתובות הקבצים מוחלף בפרסום במזהה הגרסה, כדי שהדפדפן לא ישתמש בעותק ישן מהמטמון. -->
+       ?v=bc9921d8 בכתובות הקבצים מוחלף בפרסום במזהה הגרסה, כדי שהדפדפן לא ישתמש בעותק ישן מהמטמון. -->
   <video id="cam" playsinline muted autoplay></video>
   <!-- שכבת הממשק: מסובבת בחזרה אם המסך הסתובב, כדי שתישאר לאורך (js/view.js) -->
   <div id="ui">
@@ -229,19 +229,6 @@
         </svg>
         <figcaption data-i18n="howto.tilt">Ball to the side? Tilt the phone like a steering wheel to reach it; turn its back to aim</figcaption>
       </figure>
-      <figure class="hcard">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <line x1="6" y1="112" x2="114" y2="112" stroke="#ffffff99" stroke-width="2"/>
-          <ellipse class="anim-shadow" cx="62" cy="112" rx="10" ry="2.5" fill="#00000066"/>
-          <g class="anim-press">
-            <rect x="34" y="16" width="62" height="9" rx="3" fill="#1b1b1f" stroke="#e8e8e8" stroke-width="2"/>
-            <circle cx="62" cy="27.5" r="2.4" fill="#5ad1ff"/>
-          </g>
-          <circle cx="28" cy="21" r="11" fill="#f1c27d" stroke="#c98f4a" stroke-width="1.5"/>
-          <circle class="anim-bounce" cx="62" cy="38" r="7" fill="#ffd23f"/>
-        </svg>
-        <figcaption data-i18n="howto.floor">Solo: point the camera at the floor to dribble</figcaption>
-      </figure>
     </div>
     <button id="btn-howto-ok" class="big primary" data-i18n="howto.ok">Got it</button>
   </div>
@@ -262,6 +249,6 @@
   <div id="toast" class="toast"></div>
   </div>
 
-  <script type="module" src="js/main.js?v=2b856654"></script>
+  <script type="module" src="js/main.js?v=bc9921d8"></script>
 </body>
 </html>

@@ -21,12 +21,12 @@ export const Brand = {
   async load(id, remember = true) {
     if (!id || !ID_RE.test(id)) return false;
     try {
-      const r = await fetch(`brands/${id}.json?v=2b856654`, { cache: 'no-cache' });
+      const r = await fetch(`brands/${id}.json?v=bc9921d8`, { cache: 'no-cache' });
       if (!r.ok) return false;
       const d = await r.json();
       if (d.none) return false;                       // default.json בלי ספונסר
       if (expired(d)) { this.clear(); return false; }
-      this.logo = d.logo ? await loadImg(`brands/${d.logo}?v=2b856654`) : null;
+      this.logo = d.logo ? await loadImg(`brands/${d.logo}?v=bc9921d8`) : null;
       this.id = id; this.data = d;
       if (remember) try { localStorage.setItem(KEY, id); } catch {}
       return true;
@@ -48,20 +48,30 @@ export const Brand = {
     await this.load('default', false);     // חסות כללית, אם קיים brands/default.json
   },
 
-  // תוכן הפס בתוך מלבן (בפיקסלים של הפאנל): לוגו אם יש, אחרת טקסט
+  // תוכן הפס בתוך מלבן (בפיקסלים של הפאנל): לוגו אם יש, אחרת טקסט.
+  // tag (לא חובה): כיתוב קטן ליד הלוגו, למשל "Advertise here"
   drawPanel(ctx, w, h) {
     const n = this.data.net || {};
     ctx.fillStyle = n.bg || '#111';
     ctx.fillRect(0, 0, w, h);
+    const tag = this.data.tag;
+    const mw = tag ? w * 0.6 : w;                    // הרוחב שנשאר ללוגו
     if (this.logo) {
-      const k = Math.min((w * 0.9) / this.logo.width, (h * 0.8) / this.logo.height);
+      const k = Math.min((mw * 0.9) / this.logo.width, (h * 0.8) / this.logo.height);
       const lw = this.logo.width * k, lh = this.logo.height * k;
-      ctx.drawImage(this.logo, (w - lw) / 2, (h - lh) / 2, lw, lh);
+      ctx.drawImage(this.logo, (mw - lw) / 2, (h - lh) / 2, lw, lh);
     } else {
       ctx.fillStyle = n.fg || '#fff';
       ctx.font = `900 ${h * 0.62}px system-ui, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(n.text || this.data.name || '', w / 2, h / 2, w * 0.92);
+      ctx.fillText(n.text || this.data.name || '', mw / 2, h / 2, mw * 0.92);
+    }
+    if (tag) {
+      ctx.fillStyle = n.tagColor || n.fg || '#fff';
+      ctx.globalAlpha *= 0.85;
+      ctx.font = `600 ${h * 0.3}px system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(tag, mw + (w - mw) / 2, h / 2, (w - mw) * 0.92);
     }
   },
 

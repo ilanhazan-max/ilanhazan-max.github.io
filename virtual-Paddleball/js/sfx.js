@@ -19,11 +19,10 @@ export const Sfx = {
     o.connect(g).connect(c.destination);
     o.start(t); o.stop(t + dur + 0.02);
   },
-  hit() { this.tone(950, 0.07, 'triangle', 0.6, -300); vibrate(40); },
+  hit() { this.tone(950, 0.07, 'triangle', 0.6, -300); vibrate(80); },   // רטט מורגש ביד גם תוך כדי תנופה
   incoming() { this.tone(500, 0.05, 'sine', 0.15); },
   fault() { this.tone(220, 0.45, 'sawtooth', 0.25, -150); vibrate([120, 60, 120]); },
   wall() { this.tone(160, 0.12, 'square', 0.35, -60); vibrate(15); },
-  floor() { this.tone(120, 0.09, 'sine', 0.5, -50); },
   lock() { this.tone(1300, 0.04, 'sine', 0.2); },
   serve() { this.tone(660, 0.08, 'sine', 0.25); },
   win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 'triangle', 0.3), i * 140)); },

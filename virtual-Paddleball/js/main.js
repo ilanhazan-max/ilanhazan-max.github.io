@@ -1,14 +1,14 @@
-import { Sensors } from './sensors.js?v=2b856654';
-import { Camera, Vision } from './vision.js?v=2b856654';
-import { Net, parseCode, peerParam, describeError } from './net.js?v=2b856654';
-import { Game } from './game.js?v=2b856654';
-import { Sfx } from './sfx.js?v=2b856654';
-import { t, setLang, getLang, applyToPage, LANGS } from './i18n.js?v=2b856654';
-import { View } from './view.js?v=2b856654';
-import { VERSION } from './version.js?v=2b856654';
-import { FlowCheck } from './flowcheck.js?v=2b856654';
-import { Brand } from './brand.js?v=2b856654';
-import { Analytics } from './analytics.js?v=2b856654';
+import { Sensors } from './sensors.js?v=bc9921d8';
+import { Camera, Vision } from './vision.js?v=bc9921d8';
+import { Net, parseCode, peerParam, describeError } from './net.js?v=bc9921d8';
+import { Game } from './game.js?v=bc9921d8';
+import { Sfx } from './sfx.js?v=bc9921d8';
+import { t, setLang, getLang, applyToPage, LANGS } from './i18n.js?v=bc9921d8';
+import { View } from './view.js?v=bc9921d8';
+import { VERSION } from './version.js?v=bc9921d8';
+import { FlowCheck } from './flowcheck.js?v=bc9921d8';
+import { Brand } from './brand.js?v=bc9921d8';
+import { Analytics } from './analytics.js?v=bc9921d8';
 
 const $ = (id) => document.getElementById(id);
 const video = $('cam');
@@ -656,13 +656,12 @@ function startGame(S, dist, settings) {
 function showOver({ S, winner, me, solo }, dist) {
   const seconds = Math.round((performance.now() - (app.gameT0 || performance.now())) / 1000);
   Analytics.event('game_end', { mode: app.mode, best: S.best, hits: S.hits[me], won: solo ? 'solo' : String(winner === me),
-    dribble_best: S.dribbleBest || 0, seconds, sponsor: Brand.id || 'none' });
+    seconds, sponsor: Brand.id || 'none' });
   if (Brand.id) Analytics.event('sponsor_exposure', { sponsor: Brand.id, seconds });
   if (solo) {
     $('over-icon').textContent = '🧱';
     $('over-title').textContent = t('over.solo');
-    $('over-stats').innerHTML = t('over.wallStats', { best: S.best, hits: S.hits[me], dist: meters(dist) }) +
-      (S.dribbleBest ? t('over.dribble', { n: S.dribbleBest }) : '');
+    $('over-stats').innerHTML = t('over.wallStats', { best: S.best, hits: S.hits[me], dist: meters(dist) });
   } else {
     const won = winner === me;
     $('over-icon').textContent = won ? '🏆' : '🏓';

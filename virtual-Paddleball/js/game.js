@@ -1,10 +1,10 @@
 // מנוע המשחק: הגשה, חבטה, מעוף הכדור, זיהוי פסילות ותצוגה במציאות רבודה.
-import { Sensors, wrap180 } from './sensors.js?v=2b856654';
-import { Camera, Vision } from './vision.js?v=2b856654';
-import { Sfx, vibrate } from './sfx.js?v=2b856654';
-import { t } from './i18n.js?v=2b856654';
-import { View } from './view.js?v=2b856654';
-import { Brand } from './brand.js?v=2b856654';
+import { Sensors, wrap180 } from './sensors.js?v=bc9921d8';
+import { Camera, Vision } from './vision.js?v=bc9921d8';
+import { Sfx, vibrate } from './sfx.js?v=bc9921d8';
+import { t } from './i18n.js?v=bc9921d8';
+import { View } from './view.js?v=bc9921d8';
+import { Brand } from './brand.js?v=bc9921d8';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -97,18 +97,6 @@ const WALL_REACH = 1.2;   // הכדור שחוזר מהקיר נמדד כאיל�
 const REACH_DIST = 1.0;   // לכדור שמגיע מהשותף: זווית רחבה מהטיית הטלפון – כדי להגיע אליו מניפים את היד
 const WALL_SLOW = 1.15;   // הכדור מאבד מעט מהירות בפגיעה בקיר
 
-// ---- כדרור על הרצפה ----
-const DRIB = {
-  H: 0.85,        // גובה המחבט (הטלפון) מעל הרצפה
-  G: 6,           // "כבידה" מואטת, כדי שיהיה זמן להגיב
-  E: 0.8,         // כמה מהמהירות נשמרת בקפיצה מהרצפה
-  ZONE: 0.35,     // הכדור בטווח חבטה כשהוא עד 35 ס"מ מתחת למחבט
-  MIN_V: 1.3,     // מתחת למהירות זו אחרי קפיצה – הכדור "מת"
-  LOST: 0.5,      // אם הכדור התרחק יותר מזה הצידה – ברח
-  DOWN: -55,      // מצלמה מכוונת לרצפה (מעלות) – נכנסים למצב כדרור
-  UP: -35,        // הרמת הטלפון מעל זה – יוצאים ממצב כדרור
-};
-
 // סיבות פסילה – הטקסט ב‑strings.js תחת r.* (לי) ו‑ro.* (לשותף)
 
 export class Game {
@@ -138,8 +126,6 @@ export class Game {
     this._partnerHead = null;    // כיוון הראש של השותף (לציור החץ)
     this._arrowPos = null;
     if (!solo && Camera.stream) Vision.load().catch(() => {});   // העיגון לשותף צריך את מודל הזיהוי
-    this.drib = null;           // מצב כדרור
-    this.dribBest = 0;
     this._downSince = 0;
     this._lastT = performance.now();
     this._lastDetect = 0;       // עיגון לשותף בעזרת זיהוי תמונה
@@ -216,7 +202,6 @@ export class Game {
 
   onSwing({ power, aim, t }) {
     if (!this.alive) return;
-    if (this.phase === 'dribble') { this.dribbleSwing(power); return; }
     if (this.phase === 'serve') {
       // בהגשה הכדור יוצא מהמטקה (שם הוא מוצג לפני החבטה) וממשיך בקו ישר בכיוון החבטה
       const rp = racketPoint(aim);
@@ -434,7 +419,7 @@ export class Game {
     this.phase = 'over';
     this.ball = null;
     if (this.solo) {
-      this.onOver({ S: { ...this.S, dribbleBest: this.dribBest }, winner: null, me: this.me, solo: true });
+      this.onOver({ S: this.S, winner: null, me: this.me, solo: true });
       return;
     }
     const winner = this.S.balls.A <= 0 ? 'B' : 'A';
@@ -504,85 +489,9 @@ export class Game {
 
   partnerSeen(ms = 2000) { return performance.now() - this._seenAt < ms; }
 
-  // ---------- כדרור על הרצפה (שחקן יחיד) ----------
-  // מכוונים את המצלמה לרצפה, והטלפון הופך למחבט שמעל הכדור.
-  // מיקום הכדור על הרצפה נמדד בצירי הטלפון: bx ימינה, by לכיוון החלק העליון של הטלפון.
-  enterDribble() {
-    this.phase = 'dribble';
-    this.ball = null;
-    this.drib = { z: DRIB.H - 0.12, vz: -2.6, bx: 0, by: 0, vx: 0, vy: 0, count: 0 };
-    Sfx.serve();
-    this.say(t('g.dribble'), t('g.dribbleHint'));
-    this.updateHUD();
-  }
-
   // אזור הפגיעה במעלות: גודל המטקה על המסך (חלק קבוע מרוחב המסך) מחולק בקנה המידה של המצלמה
   hitDeg() {
     return clamp(this.level.racket * View.w() / Camera.pxPerDeg(innerWidth, innerHeight), 8, 40);
-  }
-
-  dribbleCatchR() { return 0.14 * (this.level.hitRadius / 15); }
-
-  dribbleSwing(power) {
-    const d = this.drib; if (!d) return;
-    const gap = DRIB.H - d.z;
-    if (gap > DRIB.ZONE) return;                         // הכדור רחוק מהמחבט – תנועה מקרית
-    if (Math.hypot(d.bx, d.by) > this.dribbleCatchR()) {
-      this.say('', t('g.dribbleMiss'));
-      return;
-    }
-    // הכדור נדחף לרצפה; זווית הטלפון (הכיוון של גב הטלפון) קובעת לאן הוא יסטה
-    const t = Sensors.floorTilt();
-    const speed = 2.4 + clamp(power - this.settings.sens, 0, 25) * 0.07;
-    const nx = -Math.sin(t.gamma * D2R), ny = Math.sin(t.beta * D2R);
-    d.vz = -speed;
-    d.vx = nx * speed * 0.6 + d.bx * 1.5;              // פגיעה לא במרכז מסיטה את הכדור החוצה
-    d.vy = ny * speed * 0.6 + d.by * 1.5;
-    d.count += 1;
-    this.dribBest = Math.max(this.dribBest, d.count);
-    Sfx.hit();
-    this.say(String(d.count), '');
-    this.updateHUD();
-  }
-
-  stepDribble(dt) {
-    const d = this.drib; if (!d) return;
-    d.vz -= DRIB.G * dt;
-    d.z += d.vz * dt;
-    d.bx += d.vx * dt;
-    d.by += d.vy * dt;
-    const r = 0.03;
-    if (d.z <= r && d.vz < 0) {                          // קפיצה מהרצפה
-      d.z = r;
-      d.vz = -d.vz * DRIB.E;
-      d.vx *= 0.85; d.vy *= 0.85;
-      Sfx.floor();
-      if (d.vz < DRIB.MIN_V) { this.dribbleEnd(t('g.dribStopped')); return; }
-    }
-    if (d.z >= DRIB.H - 0.03 && d.vz > 0) {              // נגע במחבט בלי חבטה – נופל חלש
-      d.z = DRIB.H - 0.03;
-      d.vz = -d.vz * 0.5;
-    }
-    if (Math.hypot(d.bx, d.by) > DRIB.LOST) this.dribbleEnd(t('g.dribEscaped'));
-  }
-
-  dribbleEnd(why) {
-    const n = this.drib ? this.drib.count : 0;
-    this.drib = null;
-    this.phase = 'dribbleWait';
-    Sfx.fault();
-    this.say(why, t('g.dribCount', { n, best: this.dribBest }), true);
-    this.later(() => {
-      if (this.phase !== 'dribbleWait') return;
-      if (Sensors.floorTilt().elev < DRIB.UP) this.enterDribble();
-      else this.enterServe();
-    }, 1800);
-  }
-
-  exitDribble() {
-    this.drib = null;
-    this.enterServe();
-    this.updateHUD();
   }
 
   // ---------- גיאומטריה ----------
@@ -641,15 +550,6 @@ export class Game {
     const now = performance.now();
     const dt = Math.min(0.05, (now - this._lastT) / 1000);
     this._lastT = now;
-    if (this.solo) {
-      const elev = Sensors.floorTilt().elev;
-      if (this.phase === 'serve' && elev < DRIB.DOWN) {
-        if (!this._downSince) this._downSince = now;
-        if (now - this._downSince > 400) this.enterDribble();
-      } else this._downSince = 0;
-      if ((this.phase === 'dribble' || this.phase === 'dribbleWait') && elev > DRIB.UP) this.exitDribble();
-      if (this.phase === 'dribble') this.stepDribble(dt);
-    }
     if (!this.solo && !this._detecting && now - this._lastDetect > 500 && Vision.model && Camera.ready()) {
       this.anchorToPartner();
     }
@@ -680,7 +580,6 @@ export class Game {
     const radius = (d) => Math.max(3, Math.atan(BALL_R / d) * R2D * ppd);
     const b = this.ball;
 
-    if (this.phase === 'dribble' || this.phase === 'dribbleWait') { this.drawDribble(ppd, radius); return; }
     if (this.solo) this.drawWall(proj, now);
     else {
       this.drawNet(proj);
@@ -864,49 +763,6 @@ export class Game {
     ctx.restore();
   }
 
-  // תצוגת כדרור: המצלמה מסתכלת על הרצפה, הכדור קופץ בין הרצפה למחבט
-  drawDribble(ppd, radius) {
-    const { ctx, W, H } = this;
-    const t = Sensors.floorTilt();
-    // נקודה על הרצפה/באוויר (bx,by בצירי הטלפון, dist = מרחק מהמצלמה) -> מסך
-    const scr = (bx, by, dist) => ({
-      x: W / 2 + (Math.atan2(bx, dist) * R2D + t.gamma) * ppd,
-      y: H / 2 - (Math.atan2(by, dist) * R2D - t.beta) * ppd,
-    });
-    const d = this.drib;
-    const catchR = this.dribbleCatchR();
-    const near = d && DRIB.H - d.z < DRIB.ZONE;
-    const under = d && Math.hypot(d.bx, d.by) <= catchR;
-    // המחבט: הקו האנכי מתחת לטלפון, באזור החבטה
-    const c = scr(0, 0, DRIB.ZONE);
-    const rr = Math.atan2(catchR, DRIB.ZONE) * R2D * ppd;
-    ctx.save();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = near && under ? '#3dff7a' : '#ffffff88';
-    ctx.fillStyle = near && under ? '#3dff7a22' : '#ffffff10';
-    ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    if (!d) return;
-    // צל על הרצפה – עוזר להבין איפה הכדור ובאיזה גובה
-    const sh = scr(d.bx, d.by, DRIB.H), sr = radius(DRIB.H) * 1.3;
-    ctx.save();
-    ctx.fillStyle = `rgba(0,0,0,${0.25 + 0.35 * (1 - d.z / DRIB.H)})`;
-    ctx.beginPath(); ctx.ellipse(sh.x, sh.y, sr, sr * 0.8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    const dist = Math.max(0.06, DRIB.H - d.z);
-    const p = scr(d.bx, d.by, dist);
-    this.drawBall(p.x, p.y, radius(dist));
-    // מד גובה בצד המסך: האזור הירוק = טווח החבטה
-    const x0 = W - 26, top = H * 0.25, bot = H * 0.75;
-    const zy = (z) => bot - (z / DRIB.H) * (bot - top);
-    ctx.save();
-    ctx.fillStyle = '#00000080'; ctx.fillRect(x0 - 8, top - 6, 16, bot - top + 12);
-    ctx.fillStyle = '#3dff7a66'; ctx.fillRect(x0 - 8, top - 6, 16, zy(DRIB.H - DRIB.ZONE) - top + 6);
-    ctx.fillStyle = '#ffd23f';
-    ctx.beginPath(); ctx.arc(x0, zy(d.z), 7, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
   drawRacket(x, y, r, hot) {
     const ctx = this.ctx;
     ctx.save();
@@ -959,12 +815,7 @@ export class Game {
     const S = this.S; if (!S) return;
     this.hud.me.textContent = S.balls[this.me];
     this.hud.opp.textContent = this.solo ? '🧱' : S.balls[this.other];
-    if (this.drib) {
-      this.hud.rally.textContent = this.drib.count;
-      this.hud.best.textContent = t('hud.dribBest', { n: this.dribBest });
-    } else {
-      this.hud.rally.textContent = S.rally;
-      this.hud.best.textContent = t('hud.best', { n: Math.max(S.best, S.rally) });
-    }
+    this.hud.rally.textContent = S.rally;
+    this.hud.best.textContent = t('hud.best', { n: Math.max(S.best, S.rally) });
   }
 }

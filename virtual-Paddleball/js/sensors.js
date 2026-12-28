@@ -19,7 +19,7 @@ export const Sensors = {
   swingThreshold: 14,           // סף עוצמה לזיהוי חבטה
   onSwing: null,
   history: [],                  // [{t, yaw, pitch, roll}] – לשליפת הכיוון רגע לפני החבטה
-  mouse: { yaw: 0, pitch: 0, roll: 0, down: false },  // מצב מחשב שולחני (ללא חיישנים); F = מצלמה לרצפה
+  mouse: { yaw: 0, pitch: 0, roll: 0 },  // מצב מחשב שולחני (ללא חיישנים)
   refMouse: { yaw: 0, pitch: 0 },
   _swing: null,
   _lastSwing: 0,
@@ -59,7 +59,6 @@ export const Sensors = {
       if (e.code === 'Space') { e.preventDefault(); this.fakeSwing(); }
       if (e.code === 'KeyQ') this.mouse.roll = -35;
       if (e.code === 'KeyE') this.mouse.roll = 35;
-      if (e.code === 'KeyF') this.mouse.down = !this.mouse.down;
     });
     window.addEventListener('keyup', (e) => {
       if (e.code === 'KeyQ' || e.code === 'KeyE') this.mouse.roll = 0;
@@ -197,17 +196,6 @@ export const Sensors = {
     // roll – ההטיה האמיתית (לציור במציאות רבודה); rollRel – ההטיה ביחס לאחיזה הרגילה (להזזת ראש המטקה)
     return { yaw: wrap180(this.heading - this.refHeading), pitch: this.elev - this.refElev, roll: this.roll,
       rollRel: wrap180(this.roll - (this.rollBase ?? this.roll)) };
-  },
-
-  // לכדרור: גובה המצלמה המוחלט (‎-90 = ישר לרצפה) והטיית הטלפון השטוח.
-  // gamma חיובי = הצד הימני נמוך יותר; beta חיובי = החלק העליון גבוה יותר.
-  floorTilt() {
-    if (this.hasOrientation) return { elev: this.elev, beta: this.beta, gamma: this.gamma };
-    return {
-      elev: this.mouse.down ? -88 : 0,
-      beta: (this.mouse.pitch - this.refMouse.pitch) * 0.6,
-      gamma: -(this.mouse.yaw - this.refMouse.yaw) * 0.6,
-    };
   },
 
   aimAt(t) {
