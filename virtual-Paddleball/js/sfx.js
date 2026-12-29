@@ -19,7 +19,7 @@ export const Sfx = {
     o.connect(g).connect(c.destination);
     o.start(t); o.stop(t + dur + 0.02);
   },
-  hit() { this.tone(950, 0.07, 'triangle', 0.6, -300); vibrate(80); },   // רטט מורגש ביד גם תוך כדי תנופה
+  hit() { this.tone(950, 0.07, 'triangle', 0.6, -300); vibrate(160); },   // רטט ארוכה: קצרה מזו לא מורגשת ביד תוך כדי תנופה
   incoming() { this.tone(500, 0.05, 'sine', 0.15); },
   fault() { this.tone(220, 0.45, 'sawtooth', 0.25, -150); vibrate([120, 60, 120]); },
   wall() { this.tone(160, 0.12, 'square', 0.35, -60); vibrate(15); },

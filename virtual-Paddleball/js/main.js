@@ -1,14 +1,14 @@
-import { Sensors } from './sensors.js?v=bc9921d8';
-import { Camera, Vision } from './vision.js?v=bc9921d8';
-import { Net, parseCode, peerParam, describeError } from './net.js?v=bc9921d8';
-import { Game } from './game.js?v=bc9921d8';
-import { Sfx } from './sfx.js?v=bc9921d8';
-import { t, setLang, getLang, applyToPage, LANGS } from './i18n.js?v=bc9921d8';
-import { View } from './view.js?v=bc9921d8';
-import { VERSION } from './version.js?v=bc9921d8';
-import { FlowCheck } from './flowcheck.js?v=bc9921d8';
-import { Brand } from './brand.js?v=bc9921d8';
-import { Analytics } from './analytics.js?v=bc9921d8';
+import { Sensors } from './sensors.js?v=93277f0d';
+import { Camera, Vision } from './vision.js?v=93277f0d';
+import { Net, parseCode, peerParam, describeError } from './net.js?v=93277f0d';
+import { Game } from './game.js?v=93277f0d';
+import { Sfx } from './sfx.js?v=93277f0d';
+import { t, setLang, getLang, applyToPage, LANGS } from './i18n.js?v=93277f0d';
+import { View } from './view.js?v=93277f0d';
+import { VERSION } from './version.js?v=93277f0d';
+import { FlowCheck } from './flowcheck.js?v=93277f0d';
+import { Brand } from './brand.js?v=93277f0d';
+import { Analytics } from './analytics.js?v=93277f0d';
 
 const $ = (id) => document.getElementById(id);
 const video = $('cam');

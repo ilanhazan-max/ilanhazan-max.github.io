@@ -1,10 +1,10 @@
 // מנוע המשחק: הגשה, חבטה, מעוף הכדור, זיהוי פסילות ותצוגה במציאות רבודה.
-import { Sensors, wrap180 } from './sensors.js?v=bc9921d8';
-import { Camera, Vision } from './vision.js?v=bc9921d8';
-import { Sfx, vibrate } from './sfx.js?v=bc9921d8';
-import { t } from './i18n.js?v=bc9921d8';
-import { View } from './view.js?v=bc9921d8';
-import { Brand } from './brand.js?v=bc9921d8';
+import { Sensors, wrap180 } from './sensors.js?v=93277f0d';
+import { Camera, Vision } from './vision.js?v=93277f0d';
+import { Sfx, vibrate } from './sfx.js?v=93277f0d';
+import { t } from './i18n.js?v=93277f0d';
+import { View } from './view.js?v=93277f0d';
+import { Brand } from './brand.js?v=93277f0d';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
