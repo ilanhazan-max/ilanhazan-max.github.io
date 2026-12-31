@@ -161,7 +161,7 @@ export const Sensors = {
   },
 
   // תיקון קטן של כיוון הייחוס (למשל כשזיהוי התמונה מראה שהשותף לא באמצע)
-  nudge(deg) { this.refHeading = wrap180(this.refHeading + deg); },
+  nudge(deg) { this.refHeading = wrap180(this.refHeading + deg); if (this.onNudge) this.onNudge(deg); },
 
   // הפיכת סימן הכיוון (כשהבדיקה מול המצלמה מראה שהחיישן הפוך). הכיוון הנוכחי והייחוס נשמרים.
   flipYaw() {

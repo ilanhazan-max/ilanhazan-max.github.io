@@ -1,7 +1,7 @@
 // מדידת שימוש ב-Google Analytics, עם מצב הסכמה (Consent Mode).
 // עד שהשחקן מסכים לא נשמרות עוגיות: Google מקבלת רק אותות אנונימיים בלי מזהה.
 // הבחירה נשמרת בטלפון ואפשר לשנות אותה בעמוד הפרטיות.
-import { GA_ID } from './config.js?v=93277f0d';
+import { GA_ID } from './config.js?v=80d976ea';
 
 const KEY = 'vm-consent';
 const get = () => { try { return localStorage.getItem(KEY); } catch { return null; } };

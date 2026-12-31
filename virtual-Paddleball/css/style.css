@@ -94,6 +94,17 @@ input[type=range] { width: 100%; padding: 0; }
   background: #00000099; box-shadow: 0 0 0 2px #ffffff66;
 }
 .recenter svg { width: 32px; height: 32px; }
+.recenter-hint {
+  position: fixed; right: 80px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 12px);
+  display: flex; align-items: center; gap: 8px; direction: ltr; pointer-events: none;
+  padding: 6px 12px; border-radius: 16px; background: #000000b3; color: #fff;
+  font-size: .95rem; font-weight: 700; white-space: nowrap; max-width: calc(100vw - 150px);
+}
+.recenter-hint[hidden] { display: none; }
+.recenter-hint #recenter-hint-text { direction: auto; unicode-bidi: plaintext; overflow: hidden; text-overflow: ellipsis; }
+.recenter-hint .rh-arrow { color: #ffd23f; font-size: 1.3rem; animation: rh-nudge .8s ease-in-out infinite alternate; }
+@keyframes rh-nudge { from { transform: translateX(-4px); } to { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .recenter-hint .rh-arrow { animation: none; } }
 .recenter.locked { color: #3dff7a; background: #0f4a26cc; box-shadow: 0 0 0 3px #3dff7a; }
 .sensor-line { font-size: .8rem; opacity: .8; margin: 2px 0; }
 .quit { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; font-size: 1.3rem; text-decoration: none; background: #00000080; border-radius: 50%; width: 42px; height: 42px; padding: 0; }

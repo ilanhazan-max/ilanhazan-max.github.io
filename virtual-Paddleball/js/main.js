@@ -1,14 +1,15 @@
-import { Sensors } from './sensors.js?v=93277f0d';
-import { Camera, Vision } from './vision.js?v=93277f0d';
-import { Net, parseCode, peerParam, describeError } from './net.js?v=93277f0d';
-import { Game } from './game.js?v=93277f0d';
-import { Sfx } from './sfx.js?v=93277f0d';
-import { t, setLang, getLang, applyToPage, LANGS } from './i18n.js?v=93277f0d';
-import { View } from './view.js?v=93277f0d';
-import { VERSION } from './version.js?v=93277f0d';
-import { FlowCheck } from './flowcheck.js?v=93277f0d';
-import { Brand } from './brand.js?v=93277f0d';
-import { Analytics } from './analytics.js?v=93277f0d';
+import { Sensors } from './sensors.js?v=80d976ea';
+import { Camera, Vision } from './vision.js?v=80d976ea';
+import { Net, parseCode, peerParam, describeError } from './net.js?v=80d976ea';
+import { Game } from './game.js?v=80d976ea';
+import { Sfx } from './sfx.js?v=80d976ea';
+import { t, setLang, getLang, applyToPage, LANGS } from './i18n.js?v=80d976ea';
+import { View } from './view.js?v=80d976ea';
+import { VERSION } from './version.js?v=80d976ea';
+import { FlowCheck } from './flowcheck.js?v=80d976ea';
+import { Brand } from './brand.js?v=80d976ea';
+import { Analytics } from './analytics.js?v=80d976ea';
+import { Anchor } from './anchor.js?v=80d976ea';
 
 const $ = (id) => document.getElementById(id);
 const video = $('cam');
@@ -172,6 +173,8 @@ function resetSession() {
 
 function goHome() {
   resetSession();
+  Anchor.reset();
+  hideRecenterHint();
   show('scr-home');
 }
 
@@ -288,6 +291,7 @@ $('btn-recenter').onclick = async (e) => {
   e.stopPropagation();
   if (app.game && app.mode !== 'solo' && await app.game.lockOnPartner()) { toast(t('toast.lockedPartner')); return; }
   Sensors.calibrate();
+  Anchor.requestCapture();
   toast(t(app.mode === 'solo' ? 'toast.recenterSolo' : 'toast.recenterDuo'));
 };
 $('btn-recenter').onpointerdown = (e) => e.stopPropagation();   // שלא ייחשב כחבטה במחשב
@@ -606,6 +610,7 @@ $('btn-ready').onclick = () => {
   View.lock();                   // מסך מלא + נעילה לאורך לזמן המשחק (ההרשאות כבר אושרו)
   Sfx.init();
   Sensors.calibrate();           // הכיוון הנוכחי = הכיוון אל השותף
+  Anchor.requestCapture(500);    // נקודות בולטות בתמונה לשמירה על הכיוון
   stopCalibration();
   octx.clearRect(0, 0, View.w(), View.h());
   if (app.myDist == null) app.myDist = parseFloat($('calib-slider').value);
@@ -634,6 +639,7 @@ function startGame(S, dist, settings) {
   if (app.game) { app.game.destroy(); app.game = null; }
   app.settings = settings;
   Sensors.swingThreshold = settings.sens;
+  if (!Anchor.anchors.length && !Anchor._wantCapture) Anchor.requestCapture(500);   // למשל במשחק חוזר
   show('scr-game');
   app.gameT0 = performance.now();
   Analytics.event('game_start', { mode: app.mode, level: settings.level, balls: settings.balls, sponsor: Brand.id || 'none' });
@@ -649,8 +655,22 @@ function startGame(S, dist, settings) {
     dist,
     settings,
     onOver: (r) => showOver(r, dist),
+    onBall: hideRecenterHint,
   });
   app.game.begin(S);
+  showRecenterHint();
+}
+
+// רמז ליד כפתור איפוס הכיוון: מופיע בתחילת המשחק ונעלם אחרי 5 שניות או בהגשה הראשונה
+function showRecenterHint() {
+  $('recenter-hint-text').textContent = t(app.mode === 'solo' ? 'recenter.hintSolo' : 'recenter.hintDuo');
+  $('recenter-hint').hidden = false;
+  clearTimeout(app.hintTimer);
+  app.hintTimer = setTimeout(hideRecenterHint, 5000);
+}
+function hideRecenterHint() {
+  clearTimeout(app.hintTimer);
+  $('recenter-hint').hidden = true;
 }
 
 function showOver({ S, winner, me, solo }, dist) {

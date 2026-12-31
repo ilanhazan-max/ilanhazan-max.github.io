@@ -9,14 +9,14 @@
   <title>Virtual Paddleball</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="stylesheet" href="css/style.css?v=93277f0d" />
+  <link rel="stylesheet" href="css/style.css?v=80d976ea" />
   <script src="vendor/peerjs.min.js"></script>
   <script src="vendor/qrcode.js"></script>
   <script src="vendor/jsQR.js"></script>
 </head>
 <body>
   <!-- כל הטקסטים מתורגמים לפי data-i18n (ראו js/strings.js). הטקסט כאן הוא האנגלי, כברירת מחדל.
-       ?v=93277f0d בכתובות הקבצים מוחלף בפרסום במזהה הגרסה, כדי שהדפדפן לא ישתמש בעותק ישן מהמטמון. -->
+       ?v=80d976ea בכתובות הקבצים מוחלף בפרסום במזהה הגרסה, כדי שהדפדפן לא ישתמש בעותק ישן מהמטמון. -->
   <video id="cam" playsinline muted autoplay></video>
   <!-- שכבת הממשק: מסובבת בחזרה אם המסך הסתובב, כדי שתישאר לאורך (js/view.js) -->
   <div id="ui">
@@ -167,6 +167,8 @@
         <path d="M16 2v8M16 22v8M2 16h8M22 16h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
       </svg>
     </button>
+    <!-- רמז בתחילת המשחק: חץ אל כפתור איפוס הכיוון. נעלם אחרי 5 שניות או בהגשה הראשונה -->
+    <div id="recenter-hint" class="recenter-hint" hidden><span id="recenter-hint-text"></span><span class="rh-arrow" aria-hidden="true">➜</span></div>
   </section>
 
   <!-- סיום -->
@@ -249,6 +251,6 @@
   <div id="toast" class="toast"></div>
   </div>
 
-  <script type="module" src="js/main.js?v=93277f0d"></script>
+  <script type="module" src="js/main.js?v=80d976ea"></script>
 </body>
 </html>

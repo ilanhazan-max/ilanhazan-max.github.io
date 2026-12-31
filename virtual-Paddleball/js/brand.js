@@ -21,12 +21,12 @@ export const Brand = {
   async load(id, remember = true) {
     if (!id || !ID_RE.test(id)) return false;
     try {
-      const r = await fetch(`brands/${id}.json?v=93277f0d`, { cache: 'no-cache' });
+      const r = await fetch(`brands/${id}.json?v=80d976ea`, { cache: 'no-cache' });
       if (!r.ok) return false;
       const d = await r.json();
       if (d.none) return false;                       // default.json בלי ספונסר
       if (expired(d)) { this.clear(); return false; }
-      this.logo = d.logo ? await loadImg(`brands/${d.logo}?v=93277f0d`) : null;
+      this.logo = d.logo ? await loadImg(`brands/${d.logo}?v=80d976ea`) : null;
       this.id = id; this.data = d;
       if (remember) try { localStorage.setItem(KEY, id); } catch {}
       return true;

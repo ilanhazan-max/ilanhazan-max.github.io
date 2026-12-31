@@ -1,10 +1,11 @@
 // מנוע המשחק: הגשה, חבטה, מעוף הכדור, זיהוי פסילות ותצוגה במציאות רבודה.
-import { Sensors, wrap180 } from './sensors.js?v=93277f0d';
-import { Camera, Vision } from './vision.js?v=93277f0d';
-import { Sfx, vibrate } from './sfx.js?v=93277f0d';
-import { t } from './i18n.js?v=93277f0d';
-import { View } from './view.js?v=93277f0d';
-import { Brand } from './brand.js?v=93277f0d';
+import { Sensors, wrap180 } from './sensors.js?v=80d976ea';
+import { Camera, Vision } from './vision.js?v=80d976ea';
+import { Sfx, vibrate } from './sfx.js?v=80d976ea';
+import { t } from './i18n.js?v=80d976ea';
+import { View } from './view.js?v=80d976ea';
+import { Brand } from './brand.js?v=80d976ea';
+import { Anchor } from './anchor.js?v=80d976ea';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -105,7 +106,7 @@ export class Game {
     return { balls: { A: n, B: n }, server, rally: 0, best: 0, hits: { A: 0, B: 0 } };
   }
 
-  constructor({ canvas, hud, net, me, solo, dist, settings, onOver }) {
+  constructor({ canvas, hud, net, me, solo, dist, settings, onOver, onBall }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.hud = hud;
@@ -117,6 +118,7 @@ export class Game {
     this.settings = settings;
     this.level = LEVELS[settings.level] || LEVELS.normal;
     this.onOver = onOver;
+    this.onBall = onBall;
     this.phase = 'idle';
     this.ball = null;
     this.S = null;
@@ -239,6 +241,7 @@ export class Game {
   // strike: נקודת הפגיעה במטרים (במערכת שלי); aim0: כיוון הטלפון ברגע החבטה
   hitBall(dir, power, strike, aim0) {
     Sfx.hit();
+    if (this.onBall) this.onBall();
     const bounds = this.settings.bounds;
     const base = { kind: 'out', t0: performance.now(), sx: strike.x, sz: strike.z, aim0: { ...aim0 } };
     const pitchMin = this.solo ? PITCH_MIN : PITCH_MIN_DUO;
@@ -329,6 +332,7 @@ export class Game {
   startIncoming({ ty, tp, sx, sz, T, path = null }) {
     // כדור הגיע – ביטול ההמתנה לפסילה הקודמת, אם עדיין לא הסתיימה
     clearTimeout(this._serveTimer); clearTimeout(this._newBallTimer);
+    if (this.onBall) this.onBall();
     this.ball = { kind: 'in', t0: performance.now(), T: T * 1000, ty, tp, sx, sz, path, p: 0, locked: false };
     this.phase = 'incoming';
     this.updateHUD();
@@ -553,6 +557,8 @@ export class Game {
     if (!this.solo && !this._detecting && now - this._lastDetect > 500 && Vision.model && Camera.ready()) {
       this.anchorToPartner();
     }
+    // עוגן חזותי: תיקון סחיפת הכיוון לפי נקודות בולטות בתמונה (חלש בזמן שכדור באוויר)
+    Anchor.update(now, !(this.phase === 'outgoing' || this.phase === 'incoming'));
     this.checkStall(now);
     const b = this.ball;
     if (b) {

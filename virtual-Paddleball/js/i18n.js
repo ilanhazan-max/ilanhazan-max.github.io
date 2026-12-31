@@ -1,6 +1,6 @@
 // תרגום הממשק: t('key', {param}) מחזיר את המחרוזת בשפה הנוכחית.
 // אנגלית היא ברירת המחדל; הבחירה נשמרת בטלפון.
-import { LANGS, STRINGS } from './strings.js?v=93277f0d';
+import { LANGS, STRINGS } from './strings.js?v=80d976ea';
 
 export { LANGS };
 const STORE_KEY = 'vm-lang';
